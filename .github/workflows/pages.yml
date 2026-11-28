@@ -36,6 +36,16 @@ jobs:
           # Update deliberately after validating a new normative spec baseline.
           ref: 26ff53278d77d916b0e0e6c26ca9ab496232fbc0
 
+      - name: Checkout workspace compatibility contract
+        uses: actions/checkout@v7
+        with:
+          repository: relgeo/workspace
+          path: .ci/workspace
+          # Keep the deployment input reproducible and aligned with the root baseline.
+          ref: c9db663ecc488c05b5d9949263a82238d01621c1
+          sparse-checkout: docs/compatibility-matrix.json
+          sparse-checkout-cone-mode: false
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
@@ -74,6 +84,8 @@ jobs:
 
       - name: Verify deployment-aware website output
         run: pnpm test
+        env:
+          RELGEO_COMPATIBILITY_MATRIX: .ci/workspace/docs/compatibility-matrix.json
 
       - name: Verify Pages input provenance
         run: pnpm run provenance:pages
