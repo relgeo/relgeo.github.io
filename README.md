@@ -92,16 +92,18 @@ GitHub Pages or a custom domain. Local builds default to
 placeholder/non-canonical public URLs.
 
 The local provenance report is generated with `pnpm provenance:report` and
-writes `dist/relgeo-provenance.json`. Use `pnpm provenance:check` only after an
-approved Playground/spec revision set has been synchronized across the root
-gitlinks, integration baseline, and Pages workflow; it intentionally fails on
-known revision drift rather than selecting a revision implicitly.
+writes `dist/relgeo-provenance.json`. It compares checked-out repository
+revisions with `docs/integration-baseline.json`; the baseline is the source for
+selecting the accepted Playground/spec inputs rather than duplicated SHA pins
+inside this repository's workflow.
 
-The Pages workflow runs `pnpm provenance:pages` after building and assembling
-the Playground. This mode compares the checked-out Playground and spec heads
-with the immutable workflow pins without requiring the root workspace, writes a
-`pages-inputs` provenance report into `dist/`, and fails before artifact upload
-when a pin is missing or stale. `pnpm test:pages-artifact` then verifies that
+The Pages workflow checks out the accepted workspace baseline, resolves the
+site/Playground/spec gitlinks from its manifest, and builds against those exact
+commits. A site push or pull request is validated as a candidate and does not
+deploy; after its successful CI run, the root proposes the site gitlink update.
+Once that root baseline passes Integration, the root dispatches Pages with the
+exact accepted root revision. `pnpm provenance:pages` records both the accepted
+baseline and observed revisions, and `pnpm test:pages-artifact` verifies that
 report, the Playground file digests, route assets, canonical metadata, and the
 deployment-configured sitemap together.
 
