@@ -3,8 +3,22 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 const dist = join(process.cwd(), 'dist');
-const expectedSite = process.env.RELGEO_DOCS_SITE_URL ?? 'http://localhost:4321';
 const expectedBase = process.env.RELGEO_DOCS_BASE ?? '/';
+
+async function inferBuiltSite() {
+  try {
+    const landing = await readFile(join(dist, 'id/index.html'), 'utf8');
+    const canonical = landing.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+    if (canonical) return new URL(canonical).origin;
+  } catch {
+    // The regular page-read assertion below reports a clearer missing-build error.
+  }
+  return 'http://localhost:4321';
+}
+
+// Local checks validate the built artifact that is already present. CI/Pages
+// passes RELGEO_DOCS_SITE_URL explicitly for a deployment-aware assertion.
+const expectedSite = process.env.RELGEO_DOCS_SITE_URL ?? await inferBuiltSite();
 
 function withBasePath(path) {
   const normalizedBase = expectedBase === '/'
