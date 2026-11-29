@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@relgeo/remark-relgeo':
         specifier: ^0.5.0
-        version: 0.5.0
+        version: 0.5.1
       '@relgeo/remark-relgeo-hl':
         specifier: ^0.5.0
-        version: 0.5.0(@relgeo/language-service@0.5.0(@relgeo/core@0.5.0))
+        version: 0.5.1(@relgeo/language-service@0.5.0(@relgeo/core@0.5.0))
       astro:
         specifier: ^5.18.0
         version: 5.18.2(@types/node@24.13.4)(rollup@4.63.1)(typescript@5.9.3)(yaml@2.9.0)
@@ -602,13 +602,13 @@ packages:
     peerDependencies:
       '@relgeo/core': ^0.5.0
 
-  '@relgeo/remark-relgeo-hl@0.5.0':
-    resolution: {integrity: sha512-xzXau01QOEwaDAUwEYGLMldnD/tC+Aez1uUsUaoPzv/t6bnqYLBNMisYgSyXeS1vvlIQ73NtLe+B/2xgnYgDAg==}
+  '@relgeo/remark-relgeo-hl@0.5.1':
+    resolution: {integrity: sha512-gF2DuSE1yRuK/PrJHo6adA0gAwTgBPVjYgA9/X3V5JjIIHxrQyuL/NNSyOpKPP4nK77JtK6ExTahDkr/eypyMA==}
     peerDependencies:
       '@relgeo/language-service': ^0.5.0
 
-  '@relgeo/remark-relgeo@0.5.0':
-    resolution: {integrity: sha512-HJdFh1F9MrZ5wLh3HhW1opTt/fuNuT1PBVgyTdbrAgM/j3hvoc4cgnHKftsaNBFJsHSy/fY0Mt5QAZzuKjKHxA==}
+  '@relgeo/remark-relgeo@0.5.1':
+    resolution: {integrity: sha512-dpwAN8f+/PmCpJFjhkkjv16rx1Glb5VSJey3sG4cSZ47VQVbxkQ2LZ7umWi158XAOM2g4aLriKevnvW1PmJ8cg==}
 
   '@relgeo/renderer-svg@0.5.0':
     resolution: {integrity: sha512-hX2XVP5WU9o6pBH0TWBRFmbr2QJsxNDL1V6BWx2L1wbf8jaqRE/Fl9VZNF74QbESkmOmE7fJPruuGnNGenSaqw==}
@@ -2431,12 +2431,12 @@ snapshots:
       js-yaml: 4.3.2
       vscode-languageserver-types: 3.18.3
 
-  '@relgeo/remark-relgeo-hl@0.5.0(@relgeo/language-service@0.5.0(@relgeo/core@0.5.0))':
+  '@relgeo/remark-relgeo-hl@0.5.1(@relgeo/language-service@0.5.0(@relgeo/core@0.5.0))':
     dependencies:
       '@relgeo/language-service': 0.5.0(@relgeo/core@0.5.0)
       unist-util-visit: 5.1.0
 
-  '@relgeo/remark-relgeo@0.5.0':
+  '@relgeo/remark-relgeo@0.5.1':
     dependencies:
       '@relgeo/core': 0.5.0
       '@relgeo/renderer-svg': 0.5.0

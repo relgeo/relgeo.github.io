@@ -29,8 +29,8 @@
     "check": "node --max-old-space-size=4096 node_modules/astro/astro.js check"
   },
   "dependencies": {
-    "@relgeo/remark-relgeo": "workspace:^",
-    "@relgeo/remark-relgeo-hl": "workspace:^",
+    "@relgeo/remark-relgeo": "^0.5.0",
+    "@relgeo/remark-relgeo-hl": "^0.5.0",
     "astro": "^5.18.0"
   },
   "devDependencies": {
