@@ -45,7 +45,10 @@ assert.equal(
   inputProvenance.revisions.find((entry) => entry.path === 'playground')?.observed,
   playgroundProvenance.sourceRevision,
 );
-assert.equal(inputProvenance.workflowPins.playground, playgroundProvenance.sourceRevision);
+assert.equal(
+  inputProvenance.revisions.find((entry) => entry.path === 'playground')?.baseline,
+  playgroundProvenance.sourceRevision,
+);
 await exists('dist/playground/index.html');
 execFileSync(process.execPath, ['scripts/assert-pages-artifact.mjs'], {
   cwd: root,

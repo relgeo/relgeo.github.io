@@ -84,12 +84,16 @@ for (const [file, expectedDigest] of Object.entries(playgroundProvenance.fileDig
 }
 
 const inputProvenance = JSON.parse(await readFile(join(dist, 'relgeo-provenance.json'), 'utf8'));
-assert.equal(inputProvenance.schemaVersion, 2, 'input provenance schema');
+assert.equal(inputProvenance.schemaVersion, 3, 'input provenance schema');
 assert.equal(inputProvenance.mode, 'pages-inputs', 'input provenance mode');
 assert.equal(inputProvenance.synchronized, true, 'Pages inputs must be synchronized');
 assert.deepEqual(inputProvenance.mismatches, [], 'Pages input provenance mismatches');
 assert.equal(inputProvenance.revisions?.find((entry) => entry.path === 'playground')?.observed, playgroundProvenance.sourceRevision, 'input and artifact Playground revisions');
-assert.equal(inputProvenance.workflowPins?.playground, playgroundProvenance.sourceRevision, 'artifact and Pages Playground pin');
+assert.equal(
+  inputProvenance.revisions?.find((entry) => entry.path === 'playground')?.baseline,
+  playgroundProvenance.sourceRevision,
+  'artifact and accepted-baseline Playground revision',
+);
 
 const playgroundScriptPaths = [
   ...(await listFiles(join(dist, 'playground'), '.js')),
