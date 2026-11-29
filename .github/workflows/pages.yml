@@ -44,10 +44,14 @@ jobs:
           import { execFileSync } from 'node:child_process';
           const baseline = JSON.parse(fs.readFileSync('.ci/workspace/docs/integration-baseline.json', 'utf8'));
           const revisions = Object.fromEntries(baseline.submodules.map((entry) => [entry.path, entry.revision]));
+          const siteCandidate = ['push', 'pull_request'].includes(process.env.GITHUB_EVENT_NAME);
           for (const path of ['relgeo.github.io', 'playground', 'spec']) {
             if (!/^[0-9a-f]{40}$/.test(revisions[path] ?? '')) throw new Error(`Invalid baseline revision for ${path}`);
           }
           for (const path of ['relgeo.github.io', 'playground', 'spec']) {
+            // Candidate site builds intentionally use github.sha, so their site revision
+            // is expected to differ from the accepted workspace gitlink.
+            if (path === 'relgeo.github.io' && siteCandidate) continue;
             const gitlink = execFileSync('git', ['-C', '.ci/workspace', 'ls-tree', 'HEAD', path], { encoding: 'utf8' }).trim().split(/\s+/)[2];
             if (gitlink !== revisions[path]) throw new Error(`Baseline/gitlink mismatch for ${path}: ${revisions[path]} != ${gitlink}`);
           }
