@@ -23,6 +23,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      root_revision: ${{ steps.baseline.outputs.root_revision }}
+      website_revision: ${{ steps.baseline.outputs.website_revision }}
+      playground_revision: ${{ steps.baseline.outputs.playground_revision }}
+      spec_revision: ${{ steps.baseline.outputs.spec_revision }}
     steps:
       - name: Checkout accepted workspace baseline
         uses: actions/checkout@v7
@@ -179,3 +184,48 @@ jobs:
         run: node scripts/smoke-public-site.mjs
         env:
           RELGEO_PUBLIC_SITE_URL: ${{ steps.deployment.outputs.page_url }}
+
+      - name: Prepare deployment evidence artifact
+        env:
+          SOURCE_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          SOURCE_HEAD_SHA: ${{ github.sha }}
+          SOURCE_EVENT: ${{ github.event_name }}
+          SOURCE_REF: ${{ github.ref }}
+          ROOT_REVISION: ${{ needs.build.outputs.root_revision }}
+          WEBSITE_REVISION: ${{ needs.build.outputs.website_revision }}
+          PLAYGROUND_REVISION: ${{ needs.build.outputs.playground_revision }}
+          SPEC_REVISION: ${{ needs.build.outputs.spec_revision }}
+          PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p .local/pages-evidence
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const evidence = {
+            schemaVersion: 1,
+            sourceRepository: 'relgeo/relgeo.github.io',
+            workflowPath: '.github/workflows/pages.yml',
+            runId: process.env.SOURCE_RUN_ID,
+            runAttempt: Number(process.env.SOURCE_RUN_ATTEMPT),
+            workflowEvent: process.env.SOURCE_EVENT,
+            workflowBranch: process.env.SOURCE_REF,
+            workflowHeadSha: process.env.SOURCE_HEAD_SHA,
+            acceptedRootRevision: process.env.ROOT_REVISION,
+            websiteRevision: process.env.WEBSITE_REVISION,
+            playgroundRevision: process.env.PLAYGROUND_REVISION,
+            specRevision: process.env.SPEC_REVISION,
+            deploymentEnvironment: 'github-pages',
+            publicUrl: process.env.PUBLIC_URL,
+            publicSmoke: 'passed',
+          };
+          fs.writeFileSync('.local/pages-evidence/pages-deployment.json', `${JSON.stringify(evidence, null, 2)}\n`, { flag: 'wx' });
+          NODE
+
+      - name: Upload deployment evidence artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: pages-deployment-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/pages-evidence/pages-deployment.json
+          if-no-files-found: error
+          retention-days: 90
