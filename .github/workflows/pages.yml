@@ -152,6 +152,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: .ci/site/dist
+          retention-days: 90
 
   deploy:
     if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
