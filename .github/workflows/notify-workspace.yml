@@ -50,3 +50,63 @@ jobs:
                 branch: 'refs/heads/main'
               }
             });
+
+  notify-pages-deployment:
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_branch == 'main'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create app token to read Pages run artifacts
+        id: source-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELGeo_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.RELGeo_AUTOMATION_PRIVATE_KEY }}
+          owner: relgeo
+          repositories: relgeo.github.io
+          permission-actions: read
+
+      - name: Download completed deployment evidence
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ steps.source-token.outputs.token }}
+          repository: relgeo/relgeo.github.io
+          run-id: ${{ github.event.workflow_run.id }}
+          name: pages-deployment-evidence-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: .local/pages-evidence
+          digest-mismatch: error
+
+      - name: Create app token for root evidence dispatch
+        id: root-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELGeo_AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.RELGeo_AUTOMATION_PRIVATE_KEY }}
+          owner: relgeo
+          repositories: workspace
+          permission-contents: write
+
+      - name: Dispatch completed Pages deployment evidence
+        uses: actions/github-script@v8
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        with:
+          github-token: ${{ steps.root-token.outputs.token }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'relgeo',
+              repo: 'workspace',
+              event_type: 'pages_deployment_succeeded',
+              client_payload: {
+                repository: 'relgeo/relgeo.github.io',
+                workflow: '.github/workflows/pages.yml',
+                run_id: process.env.RUN_ID,
+                run_attempt: process.env.RUN_ATTEMPT
+              }
+            });
