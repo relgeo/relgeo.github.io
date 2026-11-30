@@ -199,7 +199,7 @@ jobs:
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          mkdir -p .local/pages-evidence
+          mkdir -p pages-evidence
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const evidence = {
@@ -219,13 +219,13 @@ jobs:
             publicUrl: process.env.PUBLIC_URL,
             publicSmoke: 'passed',
           };
-          fs.writeFileSync('.local/pages-evidence/pages-deployment.json', `${JSON.stringify(evidence, null, 2)}\n`, { flag: 'wx' });
+          fs.writeFileSync('pages-evidence/pages-deployment.json', `${JSON.stringify(evidence, null, 2)}\n`, { flag: 'wx' });
           NODE
 
       - name: Upload deployment evidence artifact
         uses: actions/upload-artifact@v6
         with:
           name: pages-deployment-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .local/pages-evidence/pages-deployment.json
+          path: pages-evidence/pages-deployment.json
           if-no-files-found: error
           retention-days: 90
