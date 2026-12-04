@@ -111,6 +111,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: .ci/site/pnpm-lock.yaml
 
+      - name: Test accepted workspace root policy
+        working-directory: .ci/site
+        run: node scripts/test-pages-root-acceptance.mjs
+
       - name: Install website dependencies
         working-directory: .ci/site
         run: pnpm install --frozen-lockfile
