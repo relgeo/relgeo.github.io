@@ -35,6 +35,7 @@ jobs:
           repository: relgeo/workspace
           path: .ci/workspace
           ref: ${{ github.event.client_payload.root_revision || inputs.root_revision || 'main' }}
+          fetch-depth: 0
           sparse-checkout: |
             docs/compatibility-matrix.json
             docs/integration-baseline.json
@@ -46,8 +47,15 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
           import fs from 'node:fs';
-          import { execFileSync } from 'node:child_process';
-          const baseline = JSON.parse(fs.readFileSync('.ci/workspace/docs/integration-baseline.json', 'utf8'));
+          import { execFileSync, spawnSync } from 'node:child_process';
+          const workspacePath = '.ci/workspace';
+          const rootRevision = execFileSync('git', ['-C', workspacePath, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          const acceptedMain = execFileSync('git', ['-C', workspacePath, 'rev-parse', 'refs/remotes/origin/main'], { encoding: 'utf8' }).trim();
+          const ancestry = spawnSync('git', ['-C', workspacePath, 'merge-base', '--is-ancestor', rootRevision, acceptedMain], { stdio: 'ignore' });
+          if (ancestry.status !== 0) {
+            throw new Error(`Workspace revision ${rootRevision} is not in accepted main history (current main: ${acceptedMain})`);
+          }
+          const baseline = JSON.parse(fs.readFileSync(`${workspacePath}/docs/integration-baseline.json`, 'utf8'));
           const revisions = Object.fromEntries(baseline.submodules.map((entry) => [entry.path, entry.revision]));
           const siteCandidate = ['push', 'pull_request'].includes(process.env.GITHUB_EVENT_NAME);
           for (const path of ['relgeo.github.io', 'playground', 'spec']) {
@@ -57,10 +65,10 @@ jobs:
             // Candidate site builds intentionally use github.sha, so their site revision
             // is expected to differ from the accepted workspace gitlink.
             if (path === 'relgeo.github.io' && siteCandidate) continue;
-            const gitlink = execFileSync('git', ['-C', '.ci/workspace', 'ls-tree', 'HEAD', path], { encoding: 'utf8' }).trim().split(/\s+/)[2];
+            const gitlink = execFileSync('git', ['-C', workspacePath, 'ls-tree', 'HEAD', path], { encoding: 'utf8' }).trim().split(/\s+/)[2];
             if (gitlink !== revisions[path]) throw new Error(`Baseline/gitlink mismatch for ${path}: ${revisions[path]} != ${gitlink}`);
           }
-          console.log(`root_revision=${execFileSync('git', ['-C', '.ci/workspace', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}`);
+          console.log(`root_revision=${rootRevision}`);
           console.log(`website_revision=${revisions['relgeo.github.io']}`);
           console.log(`playground_revision=${revisions.playground}`);
           console.log(`spec_revision=${revisions.spec}`);
