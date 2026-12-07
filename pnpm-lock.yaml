@@ -600,7 +600,7 @@ packages:
   '@relgeo/language-service@0.5.2':
     resolution: {integrity: sha512-VsqtYY4BaWvMHW/4ZCo7Zl63bfwZ2GrdRy0wqDQ4Lud8YVth2Jpw+sX/KkRrMrAJDGnyPLdo3eRDRA2dUdR+bQ==}
     peerDependencies:
-      '@relgeo/core': 0.5.4
+      '@relgeo/core': ^0.5.0
 
   '@relgeo/remark-relgeo-hl@0.5.1':
     resolution: {integrity: sha512-gF2DuSE1yRuK/PrJHo6adA0gAwTgBPVjYgA9/X3V5JjIIHxrQyuL/NNSyOpKPP4nK77JtK6ExTahDkr/eypyMA==}
@@ -610,8 +610,8 @@ packages:
   '@relgeo/remark-relgeo@0.5.1':
     resolution: {integrity: sha512-dpwAN8f+/PmCpJFjhkkjv16rx1Glb5VSJey3sG4cSZ47VQVbxkQ2LZ7umWi158XAOM2g4aLriKevnvW1PmJ8cg==}
 
-  '@relgeo/renderer-svg@0.5.2':
-    resolution: {integrity: sha512-szxr2+1PEyvpHFK0hJts9mA5bCimeruqefKhRI80aMINoya5QIK7IzHwHfw0/gJAm6C4HFRSQGc+A/XeLjHJfQ==}
+  '@relgeo/renderer-svg@0.5.3':
+    resolution: {integrity: sha512-F1JdwtkkJlLoWzzmFVgG3Nr4THJkYTC5FaJKRcKYMN/Qv31vZOoNtvXUYhdPybMpZHVst3t8eCvm2t8TPm9jRw==}
 
   '@rollup/pluginutils@5.4.0':
     resolution: {integrity: sha512-MfPp06CjRLfXQ3wY0R8vJDYBy/MvVcc9OulEfR0B8Iv9ko+GCNaRZ+EpJYFl27LhKsZK0o420sYCRHCjfCgeUg==}
@@ -2439,10 +2439,10 @@ snapshots:
   '@relgeo/remark-relgeo@0.5.1':
     dependencies:
       '@relgeo/core': 0.5.4
-      '@relgeo/renderer-svg': 0.5.2
+      '@relgeo/renderer-svg': 0.5.3
       unist-util-visit: 5.1.0
 
-  '@relgeo/renderer-svg@0.5.2':
+  '@relgeo/renderer-svg@0.5.3':
     dependencies:
       '@relgeo/geometry': 0.5.2
 
